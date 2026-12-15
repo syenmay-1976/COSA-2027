@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSA Dashboard</title>
+<style>:root{--navy:#001871;--yel:#FFE000;--bb:#0064DC;--cb:#009BDF;--ice:#7ED3F1;--sy:#FFF399;--tint:#EEF3FB;--line:#D6DEEF;--mute:#5A6488;--g:#1E8E52;--a:#B87A00;--r:#C9302C;--bg:#F6F8FC}
+*{box-sizing:border-box}
+#cosa{font-family:Lato,"Segoe UI",Arial,sans-serif;color:var(--navy);background:var(--bg);min-height:100vh;font-size:13px}
+#cosa h2{font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-size:15px;margin:0 0 6px;font-weight:700}
+#cosa h3{font-size:13px;margin:12px 0 6px}
+.top{display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;padding:10px 18px;flex-wrap:wrap}
+.top img{height:30px}
+.ttl{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:16px;display:flex;flex-direction:column;line-height:1.1}
+.ttl span{font-weight:400;font-size:10px;color:var(--ice)}
+.srch{display:flex;flex:1;min-width:220px;max-width:520px;background:#fff;border-radius:6px;overflow:hidden}
+.srch input{flex:1;border:0;padding:8px 10px;font:inherit;color:var(--navy);outline:none;min-width:0}
+.srch button{border:0;background:var(--yel);color:var(--navy);font-weight:700;padding:0 14px;cursor:pointer}
+.asof{font-size:11px;color:var(--ice);margin-left:auto}
+.tabs{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 12px;overflow-x:auto}
+.tab{border:0;background:none;padding:11px 12px 9px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--navy);font-weight:700;border-bottom-color:var(--yel)}
+.tab.up{background:var(--yel);color:var(--navy);font-weight:700;border-radius:6px;margin:6px 6px 6px 0;padding:5px 12px;border-bottom:0}
+.tab.up.on{outline:2px solid var(--navy)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;padding:10px 18px;background:var(--tint);border-bottom:1px solid var(--line);align-items:flex-end}
+.filters label{display:flex;flex-direction:column;font-size:10px;font-weight:700;color:var(--mute);gap:3px;text-transform:uppercase;letter-spacing:.3px}
+select,.inp{font:inherit;color:var(--navy);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;max-width:230px}
+.inp{flex:1;max-width:none;min-width:200px}
+main{padding:14px 18px;display:flex;flex-direction:column;gap:14px;max-width:1500px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card.empty{text-align:center;padding:40px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:3px solid var(--navy)}
+.kpis.k7 .kpi:nth-child(2){border-top-color:var(--bb)}.kpis.k7 .kpi:nth-child(3){border-top-color:var(--cb)}.kpis.k7 .kpi:nth-child(5){border-top-color:var(--yel)}
+.kl{font-size:10px;font-weight:700;color:var(--mute);letter-spacing:.4px}
+.kv{font-family:Montserrat,Arial,sans-serif;font-size:21px;font-weight:700;margin:3px 0}
+.ks{font-size:11px;font-weight:700}
+.mute{color:var(--mute)!important;font-weight:400}.small{font-size:11px}
+.g{color:var(--g)!important}.a{color:var(--a)!important}.r{color:var(--r)!important}
+.tw{overflow-x:auto;margin-top:6px}
+.t{border-collapse:collapse;width:100%;font-size:12px}
+.t th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px;font-weight:700;white-space:nowrap;position:sticky;top:0}
+.t td{padding:6px 8px;border-bottom:1px solid #E8EDF7}
+.t tr:nth-child(even) td{background:#F8FAFE}
+.t .n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr.sel td{background:var(--sy)}
+.t tr[data-key]{cursor:pointer}.t tr[data-key]:hover td{background:var(--tint)}
+.t td.g,.t td.a,.t td.r{font-weight:700}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:var(--tint);white-space:nowrap}
+.chip.g{background:#E2F3E8;color:var(--g)}.chip.a{background:#FFF3D0;color:#7A5800}.chip.r{background:#FDE4E3;color:var(--r)}
+.chip.navy{background:var(--navy);color:#fff}.chip.blue{background:var(--bb);color:#fff}.chip.mute{background:#EDEFF5;color:var(--mute)}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:6px;padding:7px 12px;font:inherit;font-weight:700;cursor:pointer}
+.btn.y{background:var(--yel);color:var(--navy)}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}.row h2,.row h3{margin:0}
+.row label{display:flex;gap:6px;align-items:center;font-weight:700}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed var(--bb);background:var(--tint);border-radius:10px;padding:26px;cursor:pointer;margin:10px 0;text-align:center}
+.drop.over{background:var(--sy)}
+.note{background:var(--sy);border:1px solid #F0D600;border-radius:8px;padding:8px 12px;margin:6px 0}
+.note.err{background:#FDE4E3;border-color:#F3B5B2;color:var(--r)}
+.check{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--mute);margin:4px 0}
+.lg{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--mute)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.chart{width:100%;height:auto;display:block}
+.chart .grid{stroke:#E8EDF7}.chart .ax{font-size:10px;fill:var(--mute)}
+.chart rect:hover{opacity:.8}
+.hb{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.hbr{display:grid;grid-template-columns:minmax(90px,170px) 1fr 70px;gap:8px;align-items:center}
+.hbl{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbt{background:#EEF1F8;border-radius:4px;height:14px;overflow:hidden}.hbf{display:block;height:100%}
+.hbv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.att{display:grid;gap:8px}
+.attb{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;text-align:left;cursor:pointer;font:inherit;color:var(--navy)}
+.attb:hover{background:var(--tint)}.attb b{font-family:Montserrat,Arial,sans-serif;font-size:20px;min-width:56px}
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.cal-wrap{grid-template-columns:1fr}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cdh{font-size:10px;font-weight:700;color:var(--mute);text-align:center;padding:2px}
+.cd{border:1px solid var(--line);background:#fff;border-radius:6px;min-height:62px;padding:4px 6px;display:flex;flex-direction:column;cursor:pointer;font:inherit;color:var(--navy);text-align:left}
+.cd.x{background:transparent;border:0;cursor:default}
+.cd.sel{background:var(--sy);border:2px solid var(--navy)}.cd.today .dn{background:var(--navy);color:#fff;border-radius:8px;padding:0 5px}
+.dn{font-size:10px;font-weight:700;align-self:flex-start}.dc{font-family:Montserrat,Arial,sans-serif;font-weight:700;font-size:17px;align-self:flex-end;margin-top:auto}
+.db{display:flex;height:5px;margin-top:3px;border-radius:2px;overflow:hidden}
+.bd,.lg i.bd{background:var(--navy)}.bp,.lg i.bp{background:var(--yel)}
+.db i{display:block;height:100%}
+.daylist{background:var(--tint);border-radius:10px;padding:10px 12px;max-height:620px;overflow:auto}
+.vi{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:5px 0}
+.vi div{display:flex;flex-direction:column;min-width:0}.vi b{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.qchip{border:1px solid var(--line);background:var(--tint);border-radius:14px;padding:4px 10px;font:inherit;font-size:12px;color:var(--navy);cursor:pointer}
+.qchip:hover{background:var(--sy)}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.pack{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;z-index:9}
+.foot{padding:6px 18px 18px;font-size:11px;color:var(--mute)}
+.t .nw{white-space:nowrap}
+.progress{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.progress b{margin-right:6px}
+.btn.small{padding:3px 8px;font-size:11px}
+.t td.n,.t th.n{white-space:nowrap}.kpis.k7{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+.filters2{padding:10px 18px 8px;background:var(--tint);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.frow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.fl{flex:0 0 150px;font-size:10px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.3px;padding-top:7px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.chip{font:inherit;font-size:12px;font-weight:600;color:var(--navy);background:#fff;border:1px solid #b9c6ea;border-radius:999px;padding:5px 13px;cursor:pointer;line-height:1.2}
+.chip:hover{border-color:var(--navy)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ck{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--navy);cursor:pointer;padding-top:5px}
+.fhint{margin-left:auto;padding-top:6px}
+@media(max-width:700px){.fl{flex-basis:100%;padding-top:0}}
+.clearbox{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clearbox .note{flex-basis:100%;margin:0}
+.t tr.tot td{background:var(--sy);font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr}}
+.grid2q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+@media(max-width:1000px){.grid2q{grid-template-columns:1fr}}
+.donut{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dsvg{width:170px;height:170px;flex:0 0 auto}
+.dlg{display:flex;flex-direction:column;gap:5px;font-size:12px;flex:1;min-width:120px}.dlg div{display:flex;align-items:center;gap:6px}.dlg i{width:10px;height:10px;border-radius:2px}.dlg span{flex:1}
+.dl{font-size:10px;font-weight:700}.dl.g{color:var(--g)}.dl.r{color:var(--r)}
+.dl.mute{color:var(--mute)}
+</style></head>
+<body style="margin:0"><div id="cosa"></div>
+<script>const LOGO="data:image/jpeg;base64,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";</script>
+<script>/* COSA core: xlsx reader, normaliser, health checks, xlsx writer. Runs in browser and Node. */
+var COSA = (function () {
+  const td = new TextDecoder();
+  const te = new TextEncoder();
+
+  // ---------------- zip read
+  async function inflate(u8) {
+    const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  function unzip(buf) {
+    const u = new Uint8Array(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    let e = -1;
+    for (let i = u.length - 22; i >= Math.max(0, u.length - 65600); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('This is not an Excel .xlsx file.');
+    const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const files = {};
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nlen = dv.getUint16(p + 28, true),
+        xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      files[td.decode(u.subarray(p + 46, p + 46 + nlen))] = { method, csize, off };
+      p += 46 + nlen + xlen + clen;
+    }
+    return {
+      has: (n) => !!files[n],
+      async text(name) {
+        const f = files[name]; if (!f) return null;
+        const nl = dv.getUint16(f.off + 26, true), xl = dv.getUint16(f.off + 28, true);
+        const start = f.off + 30 + nl + xl, data = u.subarray(start, start + f.csize);
+        return td.decode(f.method === 0 ? data : await inflate(data));
+      }
+    };
+  }
+  const dec = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, g) => {
+    g = g.toLowerCase();
+    if (g[0] === '#') return String.fromCodePoint(g[1] === 'x' ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10));
+    return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[g];
+  });
+  const attr = (s, a) => { const m = new RegExp('\\b' + a + '="([^"]*)"').exec(s); return m ? dec(m[1]) : null; };
+  const colIdx = (ref) => { let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+
+  async function readWorkbook(buf) {
+    const z = unzip(buf);
+    const wb = await z.text('xl/workbook.xml');
+    if (!wb) throw new Error('This is not an Excel workbook.');
+    const rels = (await z.text('xl/_rels/workbook.xml.rels')) || '';
+    const relMap = {};
+    for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) relMap[attr(m[0], 'Id')] = attr(m[0], 'Target');
+    const sheets = [];
+    for (const m of wb.matchAll(/<sheet\b[^>]*>/g)) {
+      let t = relMap[attr(m[0], 'r:id')] || ''; t = t.replace(/^\/?xl\//, '').replace(/^\//, '');
+      sheets.push({ name: attr(m[0], 'name'), path: 'xl/' + t });
+    }
+    let ss = [];
+    const sst = await z.text('xl/sharedStrings.xml');
+    if (sst) for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) {
+      let t = ''; for (const x of m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)) t += x[1]; ss.push(dec(t));
+    }
+    return {
+      sheets: sheets.map(s => s.name),
+      async rows(name) {
+        const sh = sheets.find(s => s.name === name); const xml = await z.text(sh.path); const out = [];
+        for (const rm of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
+          if (!rm[2]) continue;
+          const r = +attr(rm[1], 'r') - 1; const row = [];
+          for (const cm of rm[2].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+            if (!cm[2]) continue;
+            const ref = attr(cm[1], 'r'), t = attr(cm[1], 't');
+            let v = null;
+            if (t === 'inlineStr') { let s = ''; for (const x of cm[2].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)) s += x[1]; v = dec(s); }
+            else {
+              const vm = /<v>([\s\S]*?)<\/v>/.exec(cm[2]); if (!vm) continue;
+              const raw = dec(vm[1]);
+              v = t === 's' ? ss[+raw] : t === 'str' ? raw : t === 'b' ? raw === '1' : t === 'e' ? null : (raw === '' ? null : Number(raw));
+            }
+            if (v !== null && v !== '') row[colIdx(ref)] = v;
+          }
+          if (row.length) out[r] = row;
+        }
+        return out;
+      }
+    };
+  }
+
+  // ---------------- normalise
+  const FIELDS = ['eid', 'start', 'end', 'status', 'channel', 'region', 'area', 'segment', 'campaign', 'rtype', 'subtype', 'venue', 'address', 'cluster',
+    'btype', 'budget', 'target', 'ga_pp', 'ga_op', 'ga_fib', 'ga_fwa', 'ga_dev', 'ga_cop', 'cop_op', 'tot_pp', 'tot_cop', 'ga_pre', 'tot_ga', 'revenue', 'actual', 'remarks', 'src'];
+  const NUM = ['budget', 'target', 'ga_pp', 'ga_op', 'ga_fib', 'ga_fwa', 'ga_dev', 'ga_cop', 'cop_op', 'tot_pp', 'tot_cop', 'ga_pre', 'tot_ga', 'revenue', 'actual'];
+  const PP = ['ga_pp', 'ga_op', 'ga_fib', 'ga_fwa', 'ga_dev'];
+  const COPF = ['ga_cop', 'cop_op'];
+  const LABEL = { eid: 'Event ID', start: 'Start Date', end: 'End Date', status: 'Event Status', channel: 'Type of Channel', region: 'Region', area: 'Area / State',
+    segment: 'Segment', campaign: 'Campaign Tag', rtype: 'Type of Roadshow', subtype: 'Activity Sub-type', venue: 'Venue / Location Name', address: 'Venue Address', cluster: 'Cluster',
+    btype: 'Budget Type', budget: 'Budget Request (RM)', target: 'Target GA', ga_pp: 'GA Postpaid', ga_op: 'GA One Plan', ga_fib: 'GA Fibre', ga_fwa: 'GA FWA',
+    ga_dev: 'GA Device', ga_cop: 'COP', cop_op: 'COP One Plan', tot_pp: 'Total Postpaid GA', tot_cop: 'Total COP', ga_pre: 'GA Prepaid', tot_ga: 'Grand Total GA',
+    revenue: 'Total Revenue (RM)', actual: 'Actual Spent (RM)', remarks: 'Remarks', src: 'Source row' };
+  const REGIONS = ['Central', 'Northern', 'Southern', 'Eastern', 'Sabah', 'Sarawak'];
+  const RCODE = { Central: 'CEN', Northern: 'NOR', Southern: 'STH', Eastern: 'EST', Sabah: 'SBH', Sarawak: 'SWK' };
+  const STD = {
+    status: ['Planned', 'Ongoing', 'Completed', 'Cancelled'],
+    rtype: ['Mall', 'Hyperlocal', 'Community Attack', 'POG'],
+    btype: ['A&P region (Direct)', 'A&P HQ (Direct)', 'S&P (Direct)', 'A&P region (Indirect)', 'A&P HQ (Indirect)', 'HQ Led', 'FOC'],
+    channel: ['CDS (Retail)', 'CDE (Direct)', 'OC/CDP (Indirect)'],
+  };
+  const SUB = { 'Mall': ['HQ-led', 'Brand-led', 'Vendor-led', 'Region'], 'Hyperlocal': ['Carnival Led', 'Project Phoenix', 'Kak Nab Food Fest', 'Jom Heboh', 'In Store'],
+    'Community Attack': ['Government Attack', 'School Attack', 'University Attack', 'In Store', 'Roving'], 'POG': ['POG', 'POE', 'InStore'] };
+  const BCLASS = { 'A&P region (Direct)': 'Fixed Budget', 'A&P region (Indirect)': 'Fixed Budget', 'A&P HQ (Direct)': 'HQ Funding', 'A&P HQ (Indirect)': 'HQ Funding',
+    'S&P (Direct)': 'Variable Budget', 'HQ Led': 'HQ-led Activities', 'FOC': 'No Cost' };
+  const bclass = (b) => BCLASS[b] || (b ? 'Unclassified (old budget type)' : 'Not stated');
+  const hnorm = (h) => String(h).toLowerCase().replace(/\*/g, ' ').replace(/\((rm|dd\/mm\/yy|dd\/mm\/yyyy|sqft)\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const RULES = [
+    ['eid', h => h === 'event id'], ['start', h => h.startsWith('start')], ['end', h => h.startsWith('end')], ['status', h => h === 'event status'],
+    ['channel', h => h === 'type of channel'], ['region', h => h === 'region'], ['area', h => h === 'state' || h.startsWith('area')],
+    ['segment', h => h === 'segment'], ['campaign', h => h.startsWith('campaign')], ['rtype', h => h.startsWith('type of roadshow')], ['subtype', h => h.startsWith('activity sub-type') || h === 'sub-type'],
+    ['venue', h => h === 'location' || h.startsWith('venue / location') || h === 'venue'], ['address', h => h === 'venue address'],
+    ['cluster', h => h === 'cluster'], ['btype', h => h === 'budget type'], ['budget', h => h.startsWith('budget request')],
+    ['target', h => h.startsWith('target')], ['ga_pp', h => h === 'ga postpaid' || h === 'ga'], ['ga_op', h => h === 'ga one plan'],
+    ['ga_fib', h => h === 'ga fibre'], ['ga_fwa', h => h === 'ga fwa'], ['ga_dev', h => h === 'ga device'], ['ga_cop', h => h === 'ga cop' || h === 'cop'],
+    ['cop_op', h => h === 'cop one plan'], ['tot_pp', h => h === 'total postpaid ga'], ['tot_cop', h => h === 'total cop'], ['ga_pre', h => h === 'ga prepaid'], ['tot_ga', h => h === 'total ga' || h === 'grand total ga'],
+    ['revenue', h => h.startsWith('total revenue')], ['actual', h => h.startsWith('actual spent')], ['remarks', h => h === 'remarks'],
+  ];
+  const clean = (v) => typeof v === 'string' ? v.replace(/ /g, ' ').replace(/\s+/g, ' ').trim() : v;
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  function toDate(v) {
+    if (typeof v === 'number' && v > 20000 && v < 80000) return iso(new Date(Math.round((v - 25569) * 86400000)));
+    if (typeof v === 'string') {
+      let m = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(v.trim());
+      if (m) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3]; return y + '-' + pad(+m[2]) + '-' + pad(+m[1]); }
+      m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v.trim()); if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    }
+    return null;
+  }
+  function toNum(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    const s = clean(String(v)); if (s === '' ) return null;
+    const n = Number(s.replace(/,/g, '').replace(/^RM\s*/i, ''));
+    return isFinite(n) ? n : s; // keep bad text so health can flag it
+  }
+  const STATUS_MAP = { 'in progress': 'Ongoing', 'ongoing': 'Ongoing', 'completed': 'Completed', 'complete': 'Completed', 'cancelled': 'Cancelled', 'canceled': 'Cancelled',
+    'planned': 'Planned', 'confirmed': 'Confirmed' };
+
+  async function parseCosa(buf, fileName) {
+    const wb = await readWorkbook(buf);
+    const sheetName = wb.sheets.find(s => s.trim().toLowerCase() === 'cosa') || wb.sheets[0];
+    const raw = await wb.rows(sheetName);
+    let hr = -1, map = {};
+    for (let r = 0; r < Math.min(raw.length, 15); r++) {
+      const row = raw[r] || []; const m = {};
+      row.forEach((h, c) => { if (typeof h !== 'string') return; const n = hnorm(h);
+        for (const [f, t] of RULES) if (m[f] === undefined && t(n)) { m[f] = c; break; } });
+      if (m.start !== undefined && m.venue !== undefined && (m.tot_ga !== undefined || m.ga_pp !== undefined)) { hr = r; map = m; break; }
+    }
+    if (hr < 0) throw new Error('Could not find the COSA header row (Start date, Location/Venue, Total GA) in sheet "' + sheetName + '".');
+    const format = map.subtype !== undefined ? 'COSA 2027 template' : map.eid !== undefined ? 'COSA template v2.0' : 'Legacy COSA (v1)';
+    const rows = [], skipped = [];
+    for (let r = hr + 1; r < raw.length; r++) {
+      const x = raw[r]; if (!x) continue;
+      const g = (f) => map[f] === undefined ? null : clean(x[map[f]] === undefined ? null : x[map[f]]);
+      const venue = g('venue'), startRaw = g('start'), remarks = g('remarks');
+      if ((venue === null || venue === '') && (startRaw === null || startRaw === '')) continue;
+      if (typeof remarks === 'string' && /^EXAMPLE/i.test(remarks)) continue;
+      const o = { src: r + 1 };
+      for (const f of FIELDS) if (f !== 'src') {
+        const v = g(f);
+        o[f] = NUM.includes(f) ? toNum(v) : (f === 'start' || f === 'end') ? toDate(v) : (v === null ? '' : String(v));
+      }
+      if (o.status) o.status = STATUS_MAP[o.status.toLowerCase()] || o.status;
+      if (o.channel) o.channel = o.channel.replace(/OC\/\s*CDP/i, 'OC/CDP');
+      if (o.region) { const rr = REGIONS.find(z => z.toLowerCase() === o.region.toLowerCase()); if (rr) o.region = rr; }
+      if (!o.end && o.start) o.end = o.start;
+      if (o.rtype === 'Mall Roadshow') o.rtype = 'Mall';
+      derive(o, true);
+      if (!o.eid && o.start && o.region && o.venue)
+        o.eid = (RCODE[o.region] || 'XXX') + '-' + o.start.slice(2).replace(/-/g, '') + '-' + o.venue.replace(/[\s_]/g, '').slice(0, 6).toUpperCase();
+      if (!o.start || !o.venue) { skipped.push({ src: r + 1, venue: venue || '', why: !o.start ? 'Start date missing or not a date' : 'Venue missing' }); continue; }
+      rows.push(o);
+    }
+    const regions = [...new Set(rows.map(o => o.region).filter(Boolean))];
+    return { fileName, sheetName, format, rows, skipped, regions };
+  }
+
+  // postpaid excludes COP; COP and prepaid kept apart; grand total = all three
+  function derive(o, fresh) {
+    const nums = (fs) => fs.map(f => o[f]).filter(v => typeof v === 'number');
+    const sum = (a) => a.length ? a.reduce((s, v) => s + v, 0) : null;
+    const pp = nums(PP), cop = nums(COPF);
+    if (pp.length) o.tot_pp = sum(pp);
+    else if (typeof o.tot_pp === 'number' && fresh === 'legacy') o.tot_pp = o.tot_pp - (sum(cop) || 0);
+    else if (typeof o.tot_pp !== 'number') o.tot_pp = null;
+    o.tot_cop = cop.length ? sum(cop) : (typeof o.tot_cop === 'number' ? o.tot_cop : null);
+    const parts = [o.tot_pp, o.tot_cop, o.ga_pre].filter(v => typeof v === 'number');
+    if (typeof o.tot_ga !== 'number') o.tot_ga = parts.length ? sum(parts) : null;
+    return o;
+  }
+
+  // ---------------- health
+  function addWorkdays(isoDate, n) {
+    const d = new Date(isoDate + 'T00:00:00Z'); let k = 0;
+    while (k < n) { d.setUTCDate(d.getUTCDate() + 1); const w = d.getUTCDay(); if (w !== 0 && w !== 6) k++; }
+    return iso(d);
+  }
+  const isNum = (v) => typeof v === 'number';
+  function issues(o, today) {
+    const out = []; const add = (level, code, text) => out.push({ level, code, text });
+    if (o.status === 'Cancelled') return out;
+    const ended = o.end && o.end < today;
+    const st = o.status || '';
+    if (!st) add('warn', 'status', ended ? 'Status blank and event has ended' : 'Status blank');
+    else if ((st === 'Planned' || st === 'Confirmed' || st === 'Ongoing') && ended) add('warn', 'status', 'Status not updated (event has ended)');
+    if (st === 'Completed') {
+      const due = addWorkdays(o.end || o.start, 3);
+      if (!isNum(o.tot_ga)) add(today > due ? 'error' : 'warn', today > due ? 'overdue' : 'results', today > due ? 'OVERDUE: sales results' : 'Sales results due ' + due);
+      else if (o.tot_ga === 0) add('warn', 'zero', 'Completed with 0 GA reported');
+      if (!isNum(o.actual)) add('warn', 'cost', 'Actual spent pending');
+    }
+    if (isNum(o.actual) && isNum(o.budget) && o.budget > 0 && o.actual > o.budget + 1) add('warn', 'over', 'Over budget');
+    const miss = ['channel', 'area', 'rtype', 'btype'].concat(STD.rtype.includes(o.rtype) ? ['subtype'] : []).filter(f => !o[f]).concat(['budget', 'target'].filter(f => o[f] === null));
+    if (o.rtype && o.subtype && SUB[o.rtype] && !SUB[o.rtype].includes(o.subtype)) add('warn', 'nonstd', 'Sub-type "' + o.subtype + '" is not a ' + o.rtype + ' sub-type');
+    if (miss.length) add('warn', 'missing', 'Missing: ' + miss.map(f => LABEL[f]).join(', '));
+    const bad = NUM.filter(f => typeof o[f] === 'string');
+    if (bad.length) add('error', 'text', 'Text in number field: ' + bad.map(f => LABEL[f] + ' "' + o[f] + '"').join(', '));
+    const ns = ['rtype', 'btype', 'status', 'channel'].filter(f => o[f] && !STD[f].includes(o[f]));
+    if (ns.length) add('warn', 'nonstd', 'Not in dropdown list: ' + ns.map(f => LABEL[f] + ' "' + o[f] + '"').join(', '));
+    if (o.end && o.start && o.end < o.start) add('error', 'dates', 'End date before start date');
+    return out;
+  }
+
+  // ---------------- compact storage
+  const pack = (rows) => rows.map(o => FIELDS.map(f => o[f] === undefined ? null : o[f]));
+  const unpack = (fields, arr) => arr.map(a => { const o = {}; fields.forEach((f, i) => { o[f] = a[i]; }); if (!fields.includes('tot_cop')) derive(o, 'legacy'); return o; });
+
+  // ---------------- xlsx write (stored zip)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u) => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {
+    const parts = [], cd = []; let off = 0;
+    for (const [name, str] of files) {
+      const nb = te.encode(name), data = te.encode(str), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, 0, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(lh.buffer), nb, data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+      cd.push(new Uint8Array(c.buffer), nb);
+      off += 30 + nb.length + data.length;
+    }
+    const cdSize = cd.reduce((s, x) => s + x.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+    const all = [...parts, ...cd, new Uint8Array(e.buffer)]; const len = all.reduce((s, x) => s + x.length, 0);
+    const out = new Uint8Array(len); let p = 0; for (const x of all) { out.set(x, p); p += x.length; } return out;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const colName = (i) => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function xlsx(sheets) {
+    const files = [];
+    files.push(['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>']);
+    files.push(['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+    files.push(['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
+      sheets.map((s, i) => `<sheet name="${esc(s.name.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>']);
+    files.push(['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
+      `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`]);
+    files.push(['xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF001871"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="4" applyNumberFormat="1"/></cellXfs></styleSheet>']);
+    sheets.forEach((s, i) => {
+      const dateCols = s.dateCols || [], moneyCols = s.moneyCols || [];
+      let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' +
+        s.header.map((h, c) => `<col min="${c + 1}" max="${c + 1}" width="${Math.min(40, Math.max(10, String(h).length + 2))}" customWidth="1"/>`).join('') + '</cols><sheetData>';
+      const all = [s.header, ...s.rows];
+      all.forEach((row, r) => {
+        x += `<row r="${r + 1}">`;
+        row.forEach((v, c) => {
+          if (v === null || v === undefined || v === '') return;
+          const ref = colName(c) + (r + 1);
+          if (r === 0) { x += `<c r="${ref}" t="inlineStr" s="1"><is><t>${esc(v)}</t></is></c>`; return; }
+          if (dateCols.includes(c) && /^\d{4}-\d{2}-\d{2}$/.test(v)) { const serial = Date.UTC(+v.slice(0, 4), +v.slice(5, 7) - 1, +v.slice(8, 10)) / 86400000 + 25569; x += `<c r="${ref}" s="2"><v>${serial}</v></c>`; }
+          else if (typeof v === 'number' && isFinite(v)) x += `<c r="${ref}"${moneyCols.includes(c) ? ' s="3"' : ''}><v>${v}</v></c>`;
+          else x += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+        });
+        x += '</row>';
+      });
+      x += `</sheetData><autoFilter ref="A1:${colName(s.header.length - 1)}${all.length}"/></worksheet>`;
+      files.push([`xl/worksheets/sheet${i + 1}.xml`, x]);
+    });
+    return zip(files);
+  }
+
+  return { parseCosa, readWorkbook, issues, pack, unpack, xlsx, addWorkdays, FIELDS, NUM, LABEL, REGIONS, RCODE, STD, SUB, BCLASS, bclass, iso };
+})();
+if (typeof module !== 'undefined') module.exports = COSA;
+</script>
+<script>(function () {
+  'use strict';
+  const C = COSA;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const N = (v) => typeof v === 'number' && isFinite(v) ? v : 0;
+  const pad = (n) => String(n).padStart(2, '0');
+  const now = new Date();
+  const TODAY = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  const CUR_MONTH = TODAY.slice(0, 7);
+  const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mLabel = (ym) => MN[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
+  const dLabel = (d) => d ? (+d.slice(8, 10)) + ' ' + MN[+d.slice(5, 7) - 1] : '';
+  const fmt = (v, d) => v === null || v === undefined || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 });
+  const rm = (v) => v === null || v === undefined || !isFinite(v) ? '—' : 'RM ' + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e4 ? (v / 1e3).toFixed(1) + 'k' : fmt(v));
+  const pct = (v) => v === null || v === undefined || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
+  const prevMonth = (ym) => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m === 0) { y--; m = 12; } return y + '-' + pad(m); };
+  const addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return C.iso(x); };
+
+  const FK = ['years', 'months', 'region', 'channel', 'rtype', 'subtype', 'bclass', 'btype'];
+  const S = { tab: 'overview', years: [], months: [], region: [], channel: [], rtype: [], subtype: [], bclass: [], btype: [], inclCancel: false, inclPlanned: true, confirmClear: false, q: '', calMonth: null, calDay: null, hcode: 'ALL', pending: null, busy: false, msg: '' };
+  let ROWS = [], META = {}, DB = null, USER = null, DL = null, CAN_WRITE = null, LOADED = false, LOAD_NOTE = '';
+  let chunkDocs = {};
+
+  // ------------------------------------------------ filters
+  const pick = (arr, v) => !arr.length || arr.includes(v);
+  const oneMonth = () => S.months.length === 1 ? S.months[0] : null;
+  function filt(opts) {
+    opts = opts || {};
+    return ROWS.filter(o =>
+      pick(S.region, o.region) && pick(S.channel, o.channel) && pick(S.rtype, o.rtype) && pick(S.subtype, o.subtype) &&
+      pick(S.bclass, C.bclass(o.btype)) && pick(S.btype, o.btype) &&
+      (S.inclCancel || o.status !== 'Cancelled') && (S.inclPlanned || o.status !== 'Planned') &&
+      pick(S.years, (o.start || '').slice(0, 4)) && (opts.noMonth || pick(S.months, (o.start || '').slice(0, 7))));
+  }
+  function agg(rs) {
+    const a = { n: 0, done: 0, pp: 0, cop: 0, pre: 0, ga: 0, rev: 0, bud: 0, act: 0, budDone: 0, tgtDone: 0, gaDone: 0, cancel: 0, upcoming: 0 };
+    for (const o of rs) {
+      if (o.status === 'Cancelled') { a.cancel++; continue; }
+      a.n++; a.bud += N(o.budget); a.pp += N(o.tot_pp); a.cop += N(o.tot_cop); a.pre += N(o.ga_pre); a.ga += N(o.tot_ga); a.rev += N(o.revenue);
+      if (o.status === 'Completed') { a.done++; a.act += N(o.actual); a.budDone += N(o.budget); a.tgtDone += N(o.target); a.gaDone += N(o.tot_ga); }
+      else if ((o.start || '') >= TODAY) a.upcoming++;
+    }
+    a.cpa = a.gaDone ? a.act / a.gaDone : null; a.util = a.budDone ? a.act / a.budDone : null; a.ach = a.tgtDone ? a.gaDone / a.tgtDone : null;
+    a.gpa = a.done ? a.gaDone / a.done : null;
+    return a;
+  }
+  const months = () => [...new Set(ROWS.map(o => (o.start || '').slice(0, 7)).filter(Boolean))].sort();
+  const uniq = (f) => [...new Set(ROWS.map(o => o[f]).filter(Boolean))].sort();
+  const ragAch = (v) => v === null ? '' : v >= 1 ? 'g' : v >= 0.8 ? 'a' : 'r';
+
+  // ------------------------------------------------ svg charts
+  function barChart(cats, series, opt) {
+    opt = opt || {};
+    const W = opt.w || 1000, H = opt.h || 230, L = 46, B = 26, T = 18, R = 8;
+    const tot = cats.map((_, i) => opt.stacked ? series.reduce((s, x) => s + N(x.values[i]), 0) : Math.max(...series.map(x => N(x.values[i]))));
+    const max = Math.max(1, ...tot); const nice = Math.pow(10, Math.floor(Math.log10(max))); const top = Math.ceil(max / nice) * nice;
+    const bw = (W - L - R) / Math.max(1, cats.length);
+    let g = '';
+    for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * (1 - k / 4); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="grid"/><text x="${L - 6}" y="${y + 3}" class="ax" text-anchor="end">${esc(fmt(top * k / 4))}</text>`; }
+    cats.forEach((c, i) => {
+      let y0 = H - B; const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+      series.forEach((s, j) => {
+        const v = N(s.values[i]); const h = (H - T - B) * v / top;
+        const xx = opt.stacked ? x : x + j * w / series.length, ww = opt.stacked ? w : w / series.length;
+        const yy = opt.stacked ? y0 - h : H - B - h;
+        g += `<rect x="${xx}" y="${yy}" width="${Math.max(0, ww - 1)}" height="${Math.max(0, h)}" fill="${s.color}"><title>${esc(c)} · ${esc(s.name)}: ${esc(fmt(v))}</title></rect>`;
+        if (opt.stacked) y0 -= h;
+      });
+      g += `<text x="${L + i * bw + bw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${esc(c)}</text>`;
+    });
+    const leg = series.map(s => `<span class="lg"><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
+    return `<div class="legend">${leg}</div><svg viewBox="0 0 ${W} ${H}" class="chart" role="img">${g}</svg>`;
+  }
+  function dualChart(cats, L, R, line, opt) { // L,R bars on left/right axis; line = events (own scale)
+    opt = opt || {}; const W = 1000, H = opt.h || 250, PL = 56, PR = 70, B = 26, T = 20;
+    const topOf = (a) => { const mx = Math.max(1, ...a.map(N)); const nn = Math.pow(10, Math.floor(Math.log10(mx))); return Math.ceil(mx / nn) * nn; };
+    const tl = topOf(L.values), tr = topOf(R.values), tn = topOf(line.values);
+    const bw = (W - PL - PR) / Math.max(1, cats.length); let g = '';
+    for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * (1 - k / 4); g += `<line x1="${PL}" x2="${W - PR}" y1="${y}" y2="${y}" class="grid"/><text x="${PL - 6}" y="${y + 3}" class="ax" text-anchor="end">${esc(fmt(tl * k / 4))}</text><text x="${W - PR + 6}" y="${y + 3}" class="ax">${esc(rm(tr * k / 4))}</text>`; }
+    const pts = [];
+    cats.forEach((c, i) => {
+      const x = PL + i * bw + bw * 0.14, w = bw * 0.72 / 2;
+      [[L, tl], [R, tr]].forEach(([s2, tp], j) => { const v = N(s2.values[i]); const h = (H - T - B) * v / tp; g += `<rect x="${x + j * w}" y="${H - B - h}" width="${Math.max(0, w - 1)}" height="${Math.max(0, h)}" fill="${s2.color}"><title>${esc(c)} · ${esc(s2.name)}: ${esc(j ? rm(v) : fmt(v))}</title></rect>`; });
+      g += `<text x="${PL + i * bw + bw / 2}" y="${H - 8}" class="ax" text-anchor="middle">${esc(c)}</text>`;
+      pts.push([PL + i * bw + bw / 2, H - B - (H - T - B) * N(line.values[i]) / tn, N(line.values[i])]);
+    });
+    g += `<polyline fill="none" stroke="${line.color}" stroke-width="2" points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}"/>` + pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${line.color}"><title>${esc(line.name)}: ${esc(fmt(p[2]))}</title></circle>`).join('');
+    const leg = [L, R, line].map(x => `<span class="lg"><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('');
+    return `<div class="legend">${leg}</div><svg viewBox="0 0 ${W} ${H}" class="chart" role="img">${g}</svg>`;
+  }
+  const PAL = ['#001871', '#0064DC', '#009BDF', '#7ED3F1', '#6978CE', '#FFE000'];
+  function donut(items, f) {
+    const tot = items.reduce((a, x) => a + N(x.value), 0); if (!tot) return '<p class="mute small">No data.</p>';
+    let a0 = -Math.PI / 2, g = ''; const R = 90, r = 52, cx = 110, cy = 110;
+    items.forEach((x, i) => {
+      const v = N(x.value); if (!v) return; const a1 = a0 + 2 * Math.PI * v / tot; const lg = a1 - a0 > Math.PI ? 1 : 0; const P = (a, rad) => (cx + rad * Math.cos(a)).toFixed(1) + ' ' + (cy + rad * Math.sin(a)).toFixed(1);
+      g += v === tot ? `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${PAL[i % 6]}" stroke-width="${R - r}"/>` : `<path d="M${P(a0, R)} A${R} ${R} 0 ${lg} 1 ${P(a1, R)} L${P(a1, r)} A${r} ${r} 0 ${lg} 0 ${P(a0, r)}Z" fill="${PAL[i % 6]}"><title>${esc(x.label)}: ${esc(f(v))} (${Math.round(100 * v / tot)}%)</title></path>`;
+      a0 = a1;
+    });
+    return `<div class="donut"><svg viewBox="0 0 220 220" class="dsvg">${g}</svg><div class="dlg">${items.map((x, i) => `<div><i style="background:${PAL[i % 6]}"></i><span>${esc(x.label)}</span><b>${Math.round(100 * N(x.value) / tot)}%</b></div>`).join('')}</div></div>`;
+  }
+  const evDays = (o) => { if (!o.start) return 0; const e = o.end || o.start; return Math.max(1, Math.round((new Date(e + 'T00:00:00Z') - new Date(o.start + 'T00:00:00Z')) / 864e5) + 1); };
+  const cpaT = (a) => a.cpa === null ? '—' : 'RM ' + fmt(a.cpa, 1);
+  function dcell(v, d) { return { html: `<b>${esc(v)}</b>${d && d[0] ? `<br><span class="dl ${d[1]}">${esc(d[0])}</span>` : ''}` }; }
+  function periodTable(keys, labels, groups, qoq) { // metrics x periods with change vs previous period
+    const A = groups.map(agg); const rows = [['Events', 'n', fmt, null], ['Total GA', 'ga', fmt, null], ['Revenue', 'rev', rm, null], ['Actual spent', 'act', rm, 'down'], ['Cost per GA', 'cpa', cpaV, 'down']];
+    return table(['Metric'].concat(labels), rows.map(([lab, k, f, better]) => ({ cells: [lab].concat(A.map((a, i) => dcell(f(a[k]), i ? delta(a[k], A[i - 1][k], better) : null))) })), { align: [''].concat(labels.map(() => 'n')) });
+  }
+  const cpaV = (v) => v === null ? '—' : 'RM ' + fmt(v, 1);
+  function vTrends(base) {
+    const ms = [...new Set(base.map(o => (o.start || '').slice(0, 7)).filter(Boolean))].sort();
+    const yrs = new Set(ms.map(m => m.slice(0, 4)));
+    const mg = ms.map(m => base.filter(o => o.start.slice(0, 7) === m)); const ma = mg.map(agg);
+    const ml = ms.map(m => MN[+m.slice(5, 7) - 1] + (yrs.size > 1 ? " '" + m.slice(2, 4) : ''));
+    const qs = [...new Set(ms.map(m => m.slice(0, 4) + '-Q' + (Math.floor((+m.slice(5, 7) - 1) / 3) + 1)))].sort();
+    const qg = qs.map(q => base.filter(o => { const m = o.start.slice(0, 7); return m.slice(0, 4) + '-Q' + (Math.floor((+m.slice(5, 7) - 1) / 3) + 1) === q; })); const qa = qg.map(agg);
+    const QR = ['(Jan-Mar)', '(Apr-Jun)', '(Jul-Sep)', '(Oct-Dec)'];
+    const ql = qs.map(q => (yrs.size > 1 ? q.slice(2, 4) + ' ' : '') + q.slice(5) + ' ' + QR[+q.slice(6) - 1]);
+    let h = `<section class="card"><h2>Month-on-month trend</h2><p class="mute small">Events, Total GA, revenue and actual spent for every month in the uploaded files. It follows the region, channel and other filters but ignores the Month filter. The small ▲▼ figure is the change versus the previous month (for spend and cost, down is green).</p>` +
+      dualChart(ml, { name: 'Total GA', values: ma.map(a => a.ga), color: '#0064DC' }, { name: 'Revenue (RM)', values: ma.map(a => a.rev), color: '#FFE000' }, { name: 'Events', values: ma.map(a => a.n), color: '#001871' }) +
+      periodTable(ms, ml, mg) + '</section>';
+    h += `<section class="card"><h2>Quarter-on-quarter comparison</h2><p class="mute small">Quarters that have data. The small ▲▼ figure is the change versus the previous quarter. A quarter that is still running shows part-quarter figures.</p><div class="grid2q"><div>` +
+      dualChart(ql, { name: 'Total GA', values: qa.map(a => a.ga), color: '#0064DC' }, { name: 'Revenue (RM)', values: qa.map(a => a.rev), color: '#FFE000' }, { name: 'Events', values: qa.map(a => a.n), color: '#001871' }, { h: 260, w: 520 }) +
+      '</div><div>' + periodTable(qs, ql, qg) + '</div></div></section>';
+    return h;
+  }
+  function vRegionPerf(rs) {
+    const RG = C.REGIONS.filter(r => ROWS.some(o => o.region === r)).map(r => { const x = rs.filter(o => o.region === r); const a = agg(x); a.days = x.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + evDays(o), 0); return { r, a }; });
+    const T = agg(rs); T.days = RG.reduce((s, x) => s + x.a.days, 0);
+    const row = (lab, a, cls) => ({ _cls: cls, cells: [lab, fmt(a.n), fmt(a.days), fmt(a.gaDone), fmt(a.tgtDone), { v: pct(a.ach), cls: cls ? '' : ragAch(a.ach) }, a.tgtDone ? (a.gaDone >= a.tgtDone ? { v: '✓ met', cls: cls ? '' : 'g' } : { v: fmt(a.tgtDone - a.gaDone), cls: cls ? '' : 'r' }) : '—', rm(a.rev), pct(T.rev ? a.rev / T.rev : null), rm(a.act), cpaT(a), a.n ? fmt(a.ga / a.n, 1) : '—'] });
+    let h = `<section class="card"><h2>Regional performance summary</h2><p class="mute small">GA achievement vs target, revenue contribution and efficiency by region. Total GA, Target GA and Achieve % use completed activities. Gap to close = Target GA − Total GA. Events and Event days count all non-cancelled activities.</p>` +
+      table(['Region', 'Events', 'Event days', 'Total GA', 'Target GA', 'Achieve %', 'Gap to close', 'Revenue', 'Rev contrib %', 'Actual spent', 'Cost per GA', 'GA / event'], RG.map(x => row(x.r, x.a)).concat([row('Total', T, 'tot')]), { align: ['', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] }) + '</section>';
+    h += `<div class="grid3"><section class="card"><h2>Total GA vs target by region</h2>${barChart(RG.map(x => x.r), [{ name: 'Total GA', values: RG.map(x => x.a.gaDone), color: '#0064DC' }, { name: 'Target GA', values: RG.map(x => x.a.tgtDone), color: '#FFE000' }], { h: 260, w: 480 })}</section>
+      <section class="card"><h2>Revenue contribution by region</h2>${donut(RG.map(x => ({ label: x.r, value: x.a.rev })), rm)}</section>
+      <section class="card"><h2>Efficiency: cost per GA by region (RM)</h2>${hbars(RG.filter(x => x.a.cpa !== null).map(x => ({ label: x.r, value: x.a.cpa, color: T.cpa && x.a.cpa > T.cpa * 1.2 ? '#C9302C' : '#001871' })), { f: (v) => 'RM ' + fmt(v, 1) })}<p class="mute small">Red = more than 20% above the all-region average (${cpaT(T)}).</p></section></div>`;
+    return h;
+  }
+  function hbars(items, opt) { // items: {label, value, sub, color}
+    opt = opt || {}; const max = Math.max(1, ...items.map(i => N(i.value)));
+    return '<div class="hb">' + items.map(i => `<div class="hbr" title="${esc(i.label)}: ${esc(opt.f ? opt.f(i.value) : fmt(i.value))}"><span class="hbl">${esc(i.label)}</span><span class="hbt"><span class="hbf" style="width:${(100 * N(i.value) / max).toFixed(1)}%;background:${i.color || 'var(--navy)'}"></span></span><span class="hbv">${esc(opt.f ? opt.f(i.value) : fmt(i.value))}</span>${i.sub ? `<span class="hbs">${esc(i.sub)}</span>` : ''}</div>`).join('') + '</div>';
+  }
+  function table(head, rows, opt) {
+    opt = opt || {};
+    const al = opt.align || [];
+    return `<div class="tw"><table class="t"><thead><tr>${head.map((h, i) => `<th class="${al[i] || ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+      rows.map(r => `<tr${r._cls ? ` class="${r._cls}"` : ''}${r._key ? ` data-key="${esc(r._key)}"` : ''}>` + r.cells.map((c, i) => {
+        const o = (c && typeof c === 'object') ? c : { v: c };
+        return `<td class="${al[i] || ''} ${o.cls || ''}">${o.html !== undefined ? o.html : esc(o.v)}</td>`;
+      }).join('') + '</tr>').join('') + `</tbody></table></div>`;
+  }
+  const chip = (t, cls) => `<span class="chip ${cls || ''}">${esc(t)}</span>`;
+  const statusChip = (s, o) => {
+    if (!s) return chip(o && o.end < TODAY ? 'Not updated' : 'Planned', o && o.end < TODAY ? 'r' : 'mute');
+    return chip(s, { Completed: 'g', Confirmed: 'navy', Ongoing: 'blue', Planned: 'mute', Cancelled: 'mute' }[s] || 'a');
+  };
+  function kpi(label, val, sub1, sub1cls, sub2) {
+    return `<div class="kpi"><div class="kl">${esc(label)}</div><div class="kv">${esc(val)}</div>${sub1 ? `<div class="ks ${sub1cls || ''}">${esc(sub1)}</div>` : ''}${sub2 ? `<div class="ks mute">${esc(sub2)}</div>` : ''}</div>`;
+  }
+  const delta = (cur, prev, better) => {
+    if (prev === null || prev === undefined || !isFinite(prev) || prev === 0 || cur === null || !isFinite(cur)) return ['', ''];
+    const d = (cur - prev) / Math.abs(prev); const up = d >= 0; const good = better === 'down' ? !up : up;
+    return [(up ? '▲ ' : '▼ ') + Math.abs(Math.round(d * 100)) + '%', Math.round(d * 100) === 0 ? 'mute' : good ? 'g' : 'r'];
+  };
+
+  // ------------------------------------------------ excel
+  async function saveXlsx(name, sheets) {
+    if (!DL) { toast('Downloads are not available in this view. Open the dashboard in claude.ai to download.'); return; }
+    try { await DL.save({ filename: name, data: new Blob([C.xlsx(sheets)]) }); toast('Excel file ready: ' + name); }
+    catch (e) { if (e && e.code !== 'declined') toast('Could not download (' + (e.code || 'error') + ').'); }
+  }
+  const RAW_F = C.FIELDS.filter(f => f !== 'src');
+  const rawSheet = (rs, name) => ({ name: name || 'COSA data', header: RAW_F.map(f => C.LABEL[f]).concat(['Budget Classification']), rows: rs.map(o => RAW_F.map(f => o[f]).concat([C.bclass(o.btype)])), dateCols: [RAW_F.indexOf('start'), RAW_F.indexOf('end')], moneyCols: ['budget', 'revenue', 'actual'].map(f => RAW_F.indexOf(f)) });
+  function venueSheet(rs) {
+    return { name: 'Venue list', header: ['Start', 'End', 'Region', 'Area / State', 'Venue', 'Cluster', 'Type of roadshow', 'Activity sub-type', 'Budget type', 'Status'],
+      rows: rs.map(o => [o.start, o.end, o.region, o.area, o.venue, o.cluster, o.rtype, o.subtype, o.btype, o.status || (o.end < TODAY ? 'Not updated' : 'Planned')]), dateCols: [0, 1] };
+  }
+  function healthRows(rs) {
+    const out = [];
+    for (const o of rs) for (const i of C.issues(o, TODAY)) out.push({ o, i });
+    return out;
+  }
+
+  // ------------------------------------------------ data load
+  function rebuild() {
+    if (DB) rebuildFromDb();
+    if (!S.calMonth || !months().includes(S.calMonth)) S.calMonth = months().includes(CUR_MONTH) ? CUR_MONTH : (months().slice(-1)[0] || CUR_MONTH);
+    render();
+  }
+  function rebuildFromDb() {
+    const all = [];
+    for (const id of Object.keys(chunkDocs).sort((a, b) => { const [ra, ia] = a.split('~'); const [rb, ib] = b.split('~'); return ra === rb ? (+ia) - (+ib) : ra < rb ? -1 : 1; })) {
+      const d = chunkDocs[id]; const m = META[d.region];
+      if (m && typeof m.chunks === 'number' && +id.split('~')[1] >= m.chunks) continue; // stale chunk
+      all.push(...C.unpack(d.fields, d.rows || []));
+    }
+    ROWS = all;
+  }
+  async function init() {
+    render();
+    const [db, user, dl] = await Promise.all([claude.use('db'), claude.use('user'), claude.use('downloads')].map(p => p.catch(() => null)));
+    DB = db; USER = user; DL = dl;
+    if (USER) { try { CAN_WRITE = await USER.can('data.write'); } catch (e) { CAN_WRITE = null; } }
+    if (!DB) { LOADED = true; LOAD_NOTE = 'Shared storage is not available in this view. Uploads stay in this browser tab only.'; render(); return; }
+    const timer = setTimeout(() => { if (!LOADED) { LOAD_NOTE = 'Still loading saved data…'; render(); } }, 10000);
+    DB.collection('uploads').onSnapshot(snap => { META = {}; snap.docs.forEach(d => { META[d.id] = d.data(); }); rebuild(); }, () => { });
+    DB.collection('chunks').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { LOADED = true; clearTimeout(timer); LOAD_NOTE = ''; }
+      chunkDocs = {}; snap.docs.forEach(d => { chunkDocs[d.id] = d.data(); }); rebuild();
+    }, (e) => { LOADED = true; clearTimeout(timer); LOAD_NOTE = 'Could not load saved data (' + e.code + ').'; render(); });
+  }
+
+  // ------------------------------------------------ upload
+  async function handleFiles(files) {
+    files = [...(files || [])]; if (!files.length) return;
+    S.pending = { busy: true, items: [] }; S.msg = ''; S.tab = 'upload'; render();
+    const items = [];
+    for (const file of files) {
+      const it = { name: file.name };
+      try {
+        if (!/\.xlsx$/i.test(file.name)) throw new Error('Not an .xlsx file.');
+        const res = await C.parseCosa(await file.arrayBuffer(), file.name);
+        if (!res.rows.length) throw new Error('No activity rows found in sheet "' + res.sheetName + '" (rows marked EXAMPLE are ignored).');
+        it.res = res; it.iss = healthRows(res.rows).sort((a, b) => (a.i.level === 'error' ? 0 : 1) - (b.i.level === 'error' ? 0 : 1) || a.o.src - b.o.src);
+        it.region = res.regions.length === 1 ? res.regions[0] : (res.regions[0] || '');
+      } catch (e) { it.error = e.message || String(e); }
+      items.push(it);
+    }
+    const seen = {}; items.forEach(it => { if (it.res) it.res.regions.forEach(r => { (seen[r] = seen[r] || []).push(it.name); }); });
+    S.pending = { busy: false, items, dup: Object.entries(seen).filter(([r, f]) => f.length > 1) };
+    render();
+  }
+  async function publish() {
+    const p = S.pending; if (!p || !p.items) return;
+    const byRegion = {}, files = {};
+    for (const it of p.items) {
+      if (!it.res) continue;
+      for (const o of it.res.rows) { const r = C.REGIONS.includes(o.region) ? o.region : it.region; if (!r) continue; o.region = r; (byRegion[r] = byRegion[r] || []).push(o); files[r] = it; }
+    }
+    const regions = Object.keys(byRegion);
+    if (!regions.length) { toast('Pick the region for each file first.'); return; }
+    if (!DB) {
+      ROWS = ROWS.filter(o => !regions.includes(o.region)).concat(...regions.map(r => byRegion[r]));
+      regions.forEach(r => { META[r] = { region: r, file: files[r].res.fileName, at: new Date().toISOString(), rows: byRegion[r].length, format: files[r].res.format, local: true }; });
+      S.pending = null; S.msg = 'Loaded ' + regions.join(', ') + ' into this browser tab only (not shared).'; rebuild(); return;
+    }
+    S.busy = true; render();
+    try {
+      const uid = USER ? await USER.id().catch(() => null) : null;
+      for (const r of regions) {
+        S.msg = 'Publishing ' + r + '…'; render();
+        const packed = C.pack(byRegion[r]); const size = 250; const n = Math.ceil(packed.length / size);
+        const old = META[r] && typeof META[r].chunks === 'number' ? META[r].chunks : 0;
+        for (let k = 0; k < n; k++) await DB.doc('chunks/' + r + '~' + k).set({ region: r, i: k, fields: C.FIELDS, rows: packed.slice(k * size, (k + 1) * size) });
+        await DB.doc('uploads/' + r).set({ region: r, file: files[r].res.fileName, at: new Date().toISOString(), by: uid, rows: byRegion[r].length, chunks: n, format: files[r].res.format, issues: healthRows(byRegion[r]).length, skipped: files[r].res.skipped.length });
+        for (let k = n; k < old; k++) await DB.doc('chunks/' + r + '~' + k).delete();
+      }
+      S.pending = null; S.msg = 'Published: ' + regions.join(', ') + '. Every tab now uses the new data.';
+    } catch (e) {
+      S.msg = e && e.code === 'invalid_argument' ? 'You do not have permission to publish. Ask the dashboard owner for Contributor access.' : 'Publish failed (' + ((e && e.code) || e) + '). Try again.';
+    }
+    S.busy = false; render();
+  }
+
+  async function clearAll() {
+    S.busy = true; render();
+    try {
+      if (!DB) { ROWS = []; META = {}; }
+      else {
+        for (const id of Object.keys(chunkDocs)) await DB.doc('chunks/' + id).delete();
+        for (const id of Object.keys(META)) await DB.doc('uploads/' + id).delete();
+        chunkDocs = {}; META = {};
+      }
+      FK.forEach(k => { S[k] = []; }); S.msg = 'All uploaded files cleared. Upload the new year\'s six region files to start again.'; S.confirmClear = false; rebuild();
+    } catch (e) { S.msg = e && e.code === 'invalid_argument' ? 'You do not have permission to clear data. Ask the dashboard owner.' : 'Clear failed (' + ((e && e.code) || e) + '). Try again.'; }
+    S.busy = false; render();
+  }
+
+  // ------------------------------------------------ views
+  function vUpload() {
+    const p = S.pending;
+    const got = C.REGIONS.filter(r => META[r]).length;
+    let h = `<section class="card"><h2>Upload COSA Excel</h2><p class="mute">Select or drop the 6 regions' COSA 2027 files together (old COSA files also work). Each file replaces that region's data. Rows marked EXAMPLE are ignored.</p>
+      <div class="progress"><b>${got} of 6 regions uploaded</b>${C.REGIONS.map(r => chip(r, META[r] ? 'g' : 'mute')).join(' ')}</div>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx" multiple hidden><b>⬆ Drag and drop up to 6 COSA Excel files here, or click to browse</b><span class="mute">.xlsx · sheet named "COSA" · one region per file</span></label>`;
+    if (S.msg) h += `<p class="note">${esc(S.msg)}</p>`;
+    h += `<div class="clearbox">` + (S.confirmClear
+      ? `<p class="note err"><b>Clear all files?</b> This deletes every region's uploaded COSA data for everyone using this dashboard, so you can start a new year. It cannot be undone. Download the Data Export first if you need a copy.</p><button class="btn y" id="clearYes" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Clearing…' : 'Yes, delete all uploaded data'}</button> <button class="btn ghost" id="clearNo">Keep data</button>`
+      : `<button class="btn ghost" id="clearAsk" ${got || ROWS.length ? '' : 'disabled'}>🗑 Clear all files (year reset)</button><span class="mute small"> Removes all 6 regions' data before you upload the new year's files.</span>`) + `</div>`;
+    if (p && p.busy) h += `<p class="note">Reading files…</p>`;
+    if (p && p.items) {
+      const ok = p.items.filter(it => it.res);
+      h += `<div class="check"><div class="row"><h3>Check result: ${p.items.length} file${p.items.length > 1 ? 's' : ''}</h3>
+        <button class="btn y" id="pub" ${S.busy || !ok.length ? 'disabled' : ''}>${S.busy ? 'Publishing…' : '⬆ Publish ' + ok.length + ' file' + (ok.length > 1 ? 's' : '') + ' to dashboard'}</button><button class="btn ghost" id="cancel">Cancel</button></div>
+        ${CAN_WRITE === false ? '<p class="note err">You have view-only access, so you can check files but not publish them.</p>' : ''}
+        ${p.dup && p.dup.length ? `<p class="note err">${esc(p.dup.map(([r, f]) => r + ' appears in ' + f.join(' and ')).join('; '))}. The last file wins for that region.</p>` : ''}`;
+      h += table(['File', 'Format', 'Region', 'Rows', 'Period', 'Issues', 'Status'], p.items.map((it, k) => {
+        if (!it.res) return { cells: [it.name, '—', '—', '—', '—', '—', { v: it.error, cls: 'r' }] };
+        const r = it.res, dates = r.rows.map(o => o.start).sort(), errs = it.iss.filter(x => x.i.level === 'error').length;
+        const regCell = r.regions.length ? r.regions.join(', ') : { html: `<select data-upreg="${k}"><option value="">Choose region</option>${C.REGIONS.map(x => `<option ${x === it.region ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>` };
+        return { cells: [r.fileName, r.format, regCell, fmt(r.rows.length), dLabel(dates[0]) + ' – ' + dLabel(dates[dates.length - 1]), { v: fmt(it.iss.length) + (errs ? ' (' + errs + ' to fix)' : ''), cls: errs ? 'r' : it.iss.length ? 'a' : 'g' },
+          { html: (r.regions.length && META[r.regions[0]] ? chip('Replaces current ' + r.regions[0] + ' data', 'a') : chip('New', 'g')) + ` <button class="btn ghost small" data-issues="${k}">⬇ Issues</button>` }] };
+      }), { align: ['', '', '', 'n', '', 'n', ''] });
+      const all = ok.flatMap(it => it.iss);
+      h += `<div class="chips" style="margin-top:8px">${Object.entries(all.reduce((m, x) => { m[x.i.code] = (m[x.i.code] || 0) + 1; return m; }, {})).map(([k, v]) => chip((HCODES[k] || k) + ': ' + v, ['text', 'dates', 'overdue'].includes(k) ? 'r' : 'a')).join('')}</div>
+        <p class="mute small">Issues do not block publishing; they show in Data Health until the region fixes them.</p></div>`;
+    }
+    h += `</section><section class="card"><h2>Upload status by region</h2>` +
+      table(['Region', 'File', 'Format', 'Uploaded by', 'Uploaded on', 'Rows', 'Open issues', 'Status'], C.REGIONS.map(r => {
+        const m = META[r]; const live = ROWS.filter(o => o.region === r); const iss = healthRows(live).length;
+        if (!m) return { cells: [r, '—', '—', '—', '—', '—', '—', { html: chip('Not uploaded yet', 'r') }] };
+        const d = new Date(m.at);
+        return { cells: [r, m.file, m.format || '', { html: `<span class="who" data-uid="${esc(m.by || '')}">${m.local ? 'This browser' : 'Region lead'}</span>` }, d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+          fmt(m.rows), fmt(iss), { html: m.local ? chip('This tab only', 'a') : iss ? chip('Published with ' + iss + ' issues', 'a') : chip('Published', 'g') }] };
+      }), { align: ['', '', '', '', '', 'n', 'n', ''] }) + '</section>';
+    return h;
+  }
+
+  function vOverview() {
+    const rs = filt(), a = agg(rs);
+    let cmp = '', prev = null, ly = null, sub = '';
+    const sm = oneMonth();
+    if (sm) {
+      const pm = prevMonth(sm);
+      const isCur = sm === CUR_MONTH; const day = TODAY.slice(8, 10);
+      const pr = filt({ noMonth: true }).filter(o => (o.start || '').slice(0, 7) === pm && (!isCur || o.start.slice(8, 10) <= day));
+      const cr = isCur ? rs.filter(o => o.start.slice(8, 10) <= day) : rs;
+      prev = agg(pr); const cur = isCur ? agg(cr) : a;
+      const lym = (+sm.slice(0, 4) - 1) + sm.slice(4);
+      const lyr = filt({ noMonth: true }).filter(o => (o.start || '').slice(0, 7) === lym); ly = lyr.length ? agg(lyr) : null;
+      cmp = 'vs ' + mLabel(pm) + (isCur ? ' (same days)' : '');
+      a._cmp = cur;
+    } else sub = rs.length ? (S.months.length ? S.months.length + ' months selected' : 'All months in the data') : '';
+    const c = a._cmp || a;
+    const D = (k, better) => prev ? delta(c[k], prev[k], better) : ['', ''];
+    const LY = (k) => ly ? 'vs last year ' + (delta(c[k], ly[k])[0] || '—') : (sm ? 'No last-year data yet' : sub);
+    const t = [
+      ['ACTIVITIES', fmt(a.n), ...D('n'), a.done + ' completed · ' + a.upcoming + ' upcoming'],
+      ['POSTPAID GA', fmt(a.pp), ...D('pp'), LY('pp')],
+      ['COP', fmt(a.cop), ...D('cop'), LY('cop')],
+      ['PREPAID GA', fmt(a.pre), ...D('pre'), LY('pre')],
+      ['GRAND TOTAL GA', fmt(a.ga), ...D('ga'), LY('ga')],
+      ['REVENUE', rm(a.rev), ...D('rev'), LY('rev')],
+      ['ACTUAL SPENT', rm(a.act), pct(a.util) + ' of budget (completed)', a.util > 1 ? 'r' : 'mute', 'Completed activities only'],
+      ['COST PER GA', a.cpa === null ? '—' : 'RM ' + fmt(a.cpa, 1), ...D('cpa', 'down'), a.gpa === null ? '' : fmt(a.gpa, 1) + ' GA per completed activity'],
+      ['GA vs TARGET', pct(a.ach), a.ach === null ? '' : fmt(a.gaDone) + ' of ' + fmt(a.tgtDone), ragAch(a.ach), 'Completed activities'],
+    ];
+    let h = `<section class="kpis k7">${t.map(x => kpi(x[0], x[1], x[2] ? x[2] + (/^[▲▼]/.test(x[2]) && cmp ? ' ' + cmp : '') : '', x[3], x[4])).join('')}</section>`;
+    // regions
+    const rr = C.REGIONS.map(r => {
+      const x = agg(rs.filter(o => o.region === r));
+      if (!ROWS.some(o => o.region === r)) return { cells: [r, { v: 'No upload yet', cls: 'mute' }, '', '', '', '', '', '', '', ''], _key: r };
+      return { _key: r, cells: [r, fmt(x.n), fmt(x.pp), fmt(x.cop), fmt(x.pre), { v: pct(x.ach), cls: ragAch(x.ach) }, { v: pct(x.util), cls: x.util > 1 ? 'r' : '' }, x.cpa === null ? '—' : 'RM ' + fmt(x.cpa, 1), rm(x.rev), fmt(x.upcoming)] };
+    });
+    h += `<div class="grid2"><section class="card"><h2>Regional scorecard</h2><p class="mute small">Click a region to filter every tab.</p>${table(['Region', 'Activities', 'Postpaid GA', 'COP', 'Prepaid GA', 'GA vs target', 'Spent vs budget', 'Cost per GA', 'Revenue', 'Upcoming'], rr, { align: ['', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] })}</section>`;
+    // needs attention
+    const hs = healthRows(rs); const cnt = (code) => hs.filter(x => x.i.code === code).length;
+    const att = [['overdue', cnt('overdue') + cnt('results'), 'Completed with no sales results', 'r'], ['status', cnt('status'), 'Status blank or not updated after the event', 'a'],
+      ['cost', cnt('cost'), 'Completed with no actual spent', 'a'], ['over', cnt('over'), 'Spent more than budget requested', 'r'],
+      ['nonstd', cnt('nonstd') + cnt('text') + cnt('missing'), 'Missing or non-standard values', 'a']];
+    h += `<section class="card"><h2>Needs attention</h2><div class="att">${att.map(x => `<button class="attb" data-code="${x[0]}"><b class="${x[1] ? x[3] : 'g'}">${fmt(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div></section></div>`;
+    h += vRegionPerf(rs);
+    // trend
+    const ms = months(); const base = filt({ noMonth: true });
+    const byM = ms.map(m => agg(base.filter(o => o.start.slice(0, 7) === m)));
+    h += `<section class="card"><h2>Monthly trend: GA by month (Postpaid, COP, Prepaid)</h2>${barChart(ms.map(m => MN[+m.slice(5, 7) - 1]), [{ name: 'Postpaid GA', values: byM.map(x => x.pp), color: '#001871' }, { name: 'COP', values: byM.map(x => x.cop), color: '#6978CE' }, { name: 'Prepaid GA', values: byM.map(x => x.pre), color: '#009BDF' }], { stacked: true })}
+      </section>`;
+    h += vTrends(base.filter(o => o.start));
+    const ty = uniq('rtype').map(t => ({ label: t, value: agg(rs.filter(o => o.rtype === t)).ga })).sort((x, y) => y.value - x.value).slice(0, 10);
+    const st = [...new Set(rs.map(o => o.rtype + '|' + o.subtype).filter(k => !k.endsWith('|')))].map(k => { const [t, u] = k.split('|'); return { label: t + ' · ' + u, value: agg(rs.filter(o => o.rtype === t && o.subtype === u)).ga }; }).sort((x, y) => y.value - x.value).slice(0, 12);
+    h += `<div class="grid2"><section class="card"><h2>Grand Total GA by type of roadshow</h2>${hbars(ty)}</section><section class="card"><h2>By activity sub-type</h2>${st.length ? hbars(st, {}) : '<p class="mute small">Sub-types appear once regions upload the COSA 2027 template.</p>'}</section></div>`;
+    return h;
+  }
+
+  function vCalendar() {
+    const ym = S.calMonth || CUR_MONTH; const rs = filt({ noMonth: true }).filter(o => o.status !== 'Cancelled');
+    const y = +ym.slice(0, 4), m = +ym.slice(5, 7); const first = new Date(Date.UTC(y, m - 1, 1)); const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const lead = (first.getUTCDay() + 6) % 7; const on = (d) => rs.filter(o => o.start <= d && (o.end || o.start) >= d);
+    const counts = []; for (let d = 1; d <= days; d++) counts.push(on(ym + '-' + pad(d)));
+    const mx = Math.max(1, ...counts.map(x => x.length));
+    let cells = ''; for (let i = 0; i < lead; i++) cells += '<div class="cd x"></div>';
+    counts.forEach((list, i) => {
+      const d = ym + '-' + pad(i + 1); const done = list.filter(o => o.status === 'Completed').length;
+      cells += `<button class="cd ${d === S.calDay ? 'sel' : ''} ${d === TODAY ? 'today' : ''}" data-day="${d}"><span class="dn">${i + 1}</span><span class="dc">${list.length || ''}</span><span class="db"><i style="width:${(100 * done / mx).toFixed(0)}%" class="bd"></i><i style="width:${(100 * (list.length - done) / mx).toFixed(0)}%" class="bp"></i></span></button>`;
+    });
+    const ms = months(); if (!ms.includes(ym)) ms.push(ym); ms.sort();
+    let h = `<section class="card"><div class="row"><h2>Calendar of activities</h2><select id="calM">${ms.map(x => `<option value="${x}" ${x === ym ? 'selected' : ''}>${mLabel(x)}</option>`).join('')}</select>
+      <span class="lg"><i class="bd"></i>Completed</span><span class="lg"><i class="bp"></i>Planned / ongoing</span></div><div class="cal-wrap"><div><div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cdh">${d}</div>`).join('')}${cells}</div>
+      <p class="mute small">Number = activities running that day (multi-day activities count on every day).</p></div>`;
+    const day = S.calDay && S.calDay.slice(0, 7) === ym ? S.calDay : null;
+    if (day) {
+      const list = on(day).sort((a, b) => (a.region + a.venue).localeCompare(b.region + b.venue));
+      h += `<div class="daylist"><div class="row"><h3>${esc(dLabel(day))} ${esc(day.slice(0, 4))} · ${list.length} activities</h3><button class="btn" id="dlDay">⬇ Venue list (Excel)</button></div>` +
+        (list.length ? list.slice(0, 80).map(o => `<div class="vi"><div><b>${esc(o.venue)}</b><span class="mute small">${esc([o.region, o.area, o.rtype].filter(Boolean).join(' · '))} · ${esc(dLabel(o.start))}${o.end !== o.start ? '–' + esc(dLabel(o.end)) : ''}</span></div>${statusChip(o.status, o)}</div>`).join('') : '<p class="mute">Nothing running this day.</p>') +
+        (list.length > 80 ? `<p class="mute small">+${list.length - 80} more in the Excel list.</p>` : '') + '</div>';
+    } else h += `<div class="daylist"><p class="mute">Click a day to see which venues are running.</p><button class="btn" id="dl7">⬇ Venue list: next 7 days (Excel)</button></div>`;
+    h += '</div></section>';
+    return h;
+  }
+
+  function vSearch() {
+    const q = S.q.trim().toLowerCase();
+    let h = `<section class="card"><h2>Campaign & venue search</h2><div class="row"><input id="q" class="inp" placeholder="Type a venue, area, cluster, type of roadshow or sub-type (e.g. Project Phoenix)…" value="${esc(S.q)}"><button class="btn y" id="qgo">Search</button></div>`;
+    const base = filt();
+    if (!q) {
+      const camps = uniq('subtype').filter(Boolean);
+      const ven = {}; base.forEach(o => { if (o.status === 'Completed') { const v = ven[o.venue] = ven[o.venue] || { ga: 0, n: 0 }; v.ga += N(o.tot_ga); v.n++; } });
+      const top = Object.entries(ven).sort((a, b) => b[1].ga - a[1].ga).slice(0, 12);
+      h += (camps.length ? `<h3>Activity sub-types</h3><div class="chips">${camps.map(c => `<button class="qchip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : `<p class="mute small">No sub-types in the data yet (older COSA files have none). Search by venue or type of roadshow instead.</p>`) +
+        `<h3>Top venues by GA (completed)</h3><div class="chips">${top.map(([v, x]) => `<button class="qchip" data-q="${esc(v)}">${esc(v)} · ${fmt(x.ga)}</button>`).join('')}</div></section>`;
+      return h;
+    }
+    const hit = base.filter(o => [o.campaign, o.venue, o.eid, o.area, o.rtype, o.subtype, o.cluster, o.btype, o.remarks].some(v => v && String(v).toLowerCase().includes(q)));
+    const a = agg(hit);
+    h += `<p class="mute">${fmt(hit.length)} activities match "${esc(S.q)}" (${a.done} completed, ${a.upcoming} upcoming), within the filters above.</p>
+      <div class="kpis">${kpi('GA vs TARGET', fmt(a.gaDone) + ' / ' + fmt(a.tgtDone), pct(a.ach) + ' achievement', ragAch(a.ach), 'Postpaid ' + fmt(a.pp) + ' · COP ' + fmt(a.cop) + ' · Prepaid ' + fmt(a.pre))}
+      ${kpi('REVENUE', rm(a.rev), a.ga ? 'RM ' + fmt(a.rev / a.ga) + ' per GA' : '')}${kpi('ACTUAL SPENT', rm(a.act), pct(a.util) + ' of budget', a.util > 1 ? 'r' : 'mute', 'Completed only')}
+      ${kpi('COST PER GA', a.cpa === null ? '—' : 'RM ' + fmt(a.cpa, 1))}${kpi('GA PER ACTIVITY', a.gpa === null ? '—' : fmt(a.gpa, 1))}</div>
+      <div class="row"><button class="btn" id="dlSearch">⬇ Results (Excel)</button></div></section>`;
+    const ven = {}; hit.forEach(o => { const k = o.venue; const v = ven[k] = ven[k] || { rs: [] }; v.rs.push(o); });
+    const vr = Object.entries(ven).map(([k, v]) => ({ k, a: agg(v.rs), area: v.rs[0].area, region: v.rs[0].region, last: v.rs.map(o => o.start).sort().slice(-1)[0] })).sort((x, y) => y.a.gaDone - x.a.gaDone);
+    h += `<section class="card"><h2>Results by venue</h2>${table(['Venue', 'Region / area', 'Activities', 'Completed', 'GA', 'GA vs target', 'Revenue', 'Spent', 'Cost per GA', 'Last date'],
+      vr.slice(0, 150).map(v => ({ cells: [v.k, v.region + ' · ' + v.area, fmt(v.a.n), fmt(v.a.done), fmt(v.a.gaDone), { v: pct(v.a.ach), cls: ragAch(v.a.ach) }, rm(v.a.rev), rm(v.a.act), v.a.cpa === null ? '—' : 'RM ' + fmt(v.a.cpa, 1), dLabel(v.last)] })),
+      { align: ['', '', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] })}${vr.length > 150 ? `<p class="mute small">Showing 150 of ${vr.length} venues; the Excel file has all.</p>` : ''}</section>`;
+    return h;
+  }
+
+  function vBudget() {
+    const rs = filt().filter(o => o.status !== 'Cancelled');
+    const bt = uniq('btype').map(b => ({ b, a: agg(rs.filter(o => o.btype === b)) })).filter(x => x.a.n).sort((x, y) => y.a.bud - x.a.bud);
+    const CLS = ['Fixed Budget', 'HQ Funding', 'Variable Budget', 'HQ-led Activities', 'No Cost'];
+    const cls = CLS.concat([...new Set(rs.map(o => C.bclass(o.btype)))].filter(c => !CLS.includes(c))).map(c => ({ c, a: agg(rs.filter(o => C.bclass(o.btype) === c)) })).filter(x => x.a.n);
+    const RG = C.REGIONS.map(r => ({ r, a: agg(rs.filter(o => o.region === r)) })); const tot = agg(rs);
+    const uc = (a) => ({ v: pct(a.util), cls: a.util > 1 ? 'r' : a.util !== null && a.util < 0.7 ? 'a' : 'g' });
+    const rem = (a) => a.budDone || a.act ? rm(a.budDone - a.act) : '—';
+    let h = `<section class="card"><h2>Budget and spend by region</h2><p class="mute small">Budget (all) = every activity in the filters. Budget (completed), actual spent and used = completed activities only. Balance = budget (completed) minus actual spent.</p>` +
+      barChart(RG.map(x => x.r), [{ name: 'Budget (completed)', values: RG.map(x => x.a.budDone), color: '#7ED3F1' }, { name: 'Actual spent', values: RG.map(x => x.a.act), color: '#001871' }], { h: 220 }) +
+      table(['Region', 'Activities', 'Budget (all)', 'Budget (completed)', 'Actual spent', 'Balance', 'Used', 'Grand Total GA', 'Cost per GA', 'Revenue'],
+        RG.map(x => ({ cells: [x.r, fmt(x.a.n), rm(x.a.bud), rm(x.a.budDone), rm(x.a.act), rem(x.a), uc(x.a), fmt(x.a.gaDone), x.a.cpa === null ? '—' : 'RM ' + fmt(x.a.cpa, 1), rm(x.a.rev)] }))
+          .concat([{ _cls: 'tot', cells: ['All regions', fmt(tot.n), rm(tot.bud), rm(tot.budDone), rm(tot.act), rem(tot), uc(tot), fmt(tot.gaDone), tot.cpa === null ? '—' : 'RM ' + fmt(tot.cpa, 1), rm(tot.rev)] }]),
+        { align: ['', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] }) + '</section>';
+    const clsList = cls.map(x => x.c);
+    h += `<section class="card"><h2>Budget and spend by region and classification</h2><p class="mute small">Each cell shows actual spent / budget (completed activities). Red = spent more than budget.</p>` +
+      table(['Region'].concat(clsList, ['Total']), RG.map(x => ({ cells: [x.r].concat(clsList.map(c => { const g = agg(rs.filter(o => o.region === x.r && C.bclass(o.btype) === c)); return g.n ? { v: rm(g.act) + ' / ' + rm(g.budDone), cls: g.util > 1 ? 'r' : '' } : '—'; }), [rm(x.a.act) + ' / ' + rm(x.a.budDone)]) })), { align: [''].concat(clsList.map(() => 'n'), ['n']) }) + '</section>';
+    h += `<section class="card"><h2>By budget classification</h2><p class="mute small">Fixed Budget = A&P region (RM50,000 per region per quarter) · HQ Funding = A&P HQ · Variable Budget = S&P (scorecard based) · HQ-led Activities = HQ Led · No Cost = FOC. Older COSA files use old budget types and show as Unclassified.</p>` +
+      table(['Classification', 'Activities', 'Budget (all)', 'Budget (completed)', 'Actual spent', 'Used', 'Grand Total GA', 'Cost per GA', 'Revenue'], cls.map(x => ({ cells: [x.c, fmt(x.a.n), rm(x.a.bud), rm(x.a.budDone), rm(x.a.act), { v: pct(x.a.util), cls: x.a.util > 1 ? 'r' : x.a.util !== null && x.a.util < 0.7 ? 'a' : 'g' }, fmt(x.a.gaDone), x.a.cpa === null ? '—' : 'RM ' + fmt(x.a.cpa, 1), rm(x.a.rev)] })), { align: ['', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] }) + '</section>';
+    h += `<section class="card"><h2>Budget vs actual by budget type</h2><p class="mute small">Budget = all activities in the period. Actual spent and utilisation = completed activities only (planned rows often carry the budget as a placeholder).</p>` +
+      barChart(bt.map(x => x.b), [{ name: 'Budget (completed)', values: bt.map(x => x.a.budDone), color: '#7ED3F1' }, { name: 'Actual spent', values: bt.map(x => x.a.act), color: '#001871' }], { h: 240 }) +
+      table(['Budget type', 'Classification', 'Activities', 'Budget (all)', 'Budget (completed)', 'Actual spent', 'Used', 'Total GA', 'Cost per GA'], bt.map(x => ({ cells: [x.b, C.bclass(x.b), fmt(x.a.n), rm(x.a.bud), rm(x.a.budDone), rm(x.a.act), { v: pct(x.a.util), cls: x.a.util > 1 ? 'r' : x.a.util !== null && x.a.util < 0.7 ? 'a' : 'g' }, fmt(x.a.gaDone), x.a.cpa === null ? '—' : 'RM ' + fmt(x.a.cpa, 1)] })), { align: ['', '', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] }) + '</section>';
+    const all = agg(rs);
+    const ty = uniq('rtype').map(t => ({ t, a: agg(rs.filter(o => o.rtype === t)) })).filter(x => x.a.n).sort((x, y) => y.a.gaDone - x.a.gaDone);
+    h += `<section class="card"><h2>Cost per GA by type of roadshow</h2><p class="mute small">Red = cost per GA more than 20% above the average for the current filters (RM ${fmt(all.cpa, 1)}).</p>` +
+      table(['Type of roadshow', 'Activities', 'Completed', 'Total GA', 'GA per activity', 'Actual spent', 'Cost per GA', 'Revenue', 'Revenue per RM spent'], ty.map(x => ({ cells: [x.t, fmt(x.a.n), fmt(x.a.done), fmt(x.a.gaDone), x.a.gpa === null ? '—' : fmt(x.a.gpa, 1), rm(x.a.act),
+        { v: x.a.cpa === null ? '—' : 'RM ' + fmt(x.a.cpa, 1), cls: x.a.cpa !== null && all.cpa && x.a.cpa > all.cpa * 1.2 ? 'r' : 'g' }, rm(x.a.rev), x.a.act ? fmt(x.a.rev / x.a.act, 1) : '—'] })), { align: ['', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'n'] }) + '</section>';
+    return h;
+  }
+
+  const HCODES = { ALL: 'All issues', overdue: 'Overdue sales results', results: 'Sales results due soon', status: 'Status not updated', cost: 'Actual spent pending', over: 'Over budget', zero: 'Completed with 0 GA', missing: 'Missing fields', text: 'Text in number fields', nonstd: 'Not in dropdown list', dates: 'Date problems' };
+  function vHealth() {
+    const rs = filt(); const hs = healthRows(rs);
+    const rr = C.REGIONS.map(r => {
+      const x = rs.filter(o => o.region === r), hx = hs.filter(z => z.o.region === r);
+      if (!ROWS.some(o => o.region === r)) return { cells: [r, { v: 'No upload yet', cls: 'mute' }, '', '', '', '', '', '', { html: chip('No data', 'r') }] };
+      const done = x.filter(o => o.status === 'Completed'); const ontime = done.length ? done.filter(o => typeof o.tot_ga === 'number').length / done.length : null;
+      const c = (codes) => hx.filter(z => codes.includes(z.i.code)).length; const open = new Set(hx.map(z => z.o)).size; const share = x.length ? open / x.length : 0;
+      return { cells: [r, fmt(x.length), pct(ontime), fmt(c(['overdue', 'results'])), fmt(c(['status'])), fmt(c(['cost'])), fmt(c(['missing', 'text', 'nonstd', 'dates'])), fmt(open),
+        { html: share <= 0.05 ? chip('Good', 'g') : share <= 0.15 ? chip('Watch', 'a') : chip('Action', 'r') }] };
+    });
+    let h = `<section class="card"><h2>Data health by region</h2><p class="mute small">Good = 5% or fewer activities with an issue · Watch = up to 15% · Action = above 15%. Uses the same checks as the Data Check column in the COSA template.</p>` +
+      table(['Region', 'Activities', 'Results keyed in', 'Results missing', 'Status not updated', 'Cost pending', 'Missing / invalid values', 'Activities with issues', 'Health'], rr, { align: ['', 'n', 'n', 'n', 'n', 'n', 'n', 'n', ''] }) + '</section>';
+    const list = S.hcode === 'ALL' ? hs : hs.filter(z => z.i.code === S.hcode || (S.hcode === 'overdue' && z.i.code === 'results'));
+    h += `<section class="card"><div class="row"><h2>Entries to fix</h2><select id="hcode">${Object.entries(HCODES).map(([k, v]) => `<option value="${k}" ${k === S.hcode ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select><button class="btn" id="dlHealth">⬇ Exception list (Excel)</button></div>` +
+      table(['Region', 'Event ID', 'Start', 'Venue', 'Status', 'Issue', 'Source row'], list.slice(0, 300).map(z => ({ cells: [z.o.region, z.o.eid, dLabel(z.o.start), z.o.venue, { html: statusChip(z.o.status, z.o) }, { v: z.i.text, cls: z.i.level === 'error' ? 'r' : 'a' }, z.o.src] })), { align: ['', 'nw', 'nw', '', '', '', 'n'] }) +
+      (list.length > 300 ? `<p class="mute small">Showing 300 of ${fmt(list.length)}; the Excel list has all.</p>` : '') + '</section>';
+    return h;
+  }
+
+  function vExport() {
+    const packs = [
+      ['raw', 'COSA raw data', 'Every activity row with the COSA template column names plus budget classification, filtered as above.'],
+      ['month', 'Monthly region summary', 'Activities, Postpaid and Prepaid GA, revenue, spend, cost per GA by region and month.'],
+      ['bclass', 'Budget classification summary', 'Fixed Budget, HQ Funding, Variable Budget, HQ-led and No Cost by region: budget, spend, GA, cost per GA.'],
+      ['budget', 'Budget vs actual', 'Budget, actual spent and utilisation by budget type and region.'],
+      ['rtype', 'Roadshow type performance', 'Activities, GA, spend, cost per GA and revenue by type of roadshow and region.'],
+      ['health', 'Data Health exceptions', 'Every entry with an issue, with region, Event ID and source row.'],
+      ['venue', 'Venue list: next 14 days', 'Where activities are running from today, for the field team.'],
+    ];
+    return `<section class="card"><h2>Data export</h2><p class="mute">Downloads are Excel (.xlsx) and follow the filters at the top (now: ${esc(filterText())}).</p><div class="packs">` +
+      packs.map(p => `<div class="pack"><b>${esc(p[1])}</b><span class="mute small">${esc(p[2])}</span><button class="btn" data-pack="${p[0]}">⬇ Excel</button></div>`).join('') + '</div></section>';
+  }
+  function filterText() {
+    const f = []; if (S.years.length) f.push(S.years.join(', ')); f.push(S.months.length ? S.months.map(mLabel).join(', ') : 'all months');
+    ['region', 'channel', 'rtype', 'subtype', 'bclass', 'btype'].forEach(k => { if (S[k].length) f.push(S[k].join(' / ')); });
+    if (S.inclCancel) f.push('incl. cancelled'); if (!S.inclPlanned) f.push('excl. planned'); return f.join(', ');
+  }
+  function doPack(k) {
+    const rs = filt(); const stamp = TODAY.replace(/-/g, '');
+    if (k === 'raw') return saveXlsx(`COSA_raw_${stamp}.xlsx`, [rawSheet(rs)]);
+    if (k === 'month') {
+      const rows = []; C.REGIONS.forEach(r => months().forEach(m => { const x = rs.filter(o => o.region === r && o.start.slice(0, 7) === m); if (!x.length) return; const a = agg(x);
+        rows.push([r, mLabel(m), a.n, a.done, a.pp, a.cop, a.pre, a.ga, a.tgtDone, a.ach === null ? null : Math.round(a.ach * 1000) / 10, a.rev, a.bud, a.act, a.cpa === null ? null : Math.round(a.cpa * 100) / 100]); }));
+      return saveXlsx(`COSA_monthly_summary_${stamp}.xlsx`, [{ name: 'Monthly summary', header: ['Region', 'Month', 'Activities', 'Completed', 'Postpaid GA', 'COP', 'Prepaid GA', 'Grand Total GA', 'Target GA (completed)', 'GA vs target %', 'Revenue (RM)', 'Budget (RM)', 'Actual spent (RM, completed)', 'Cost per GA (RM)'], rows, moneyCols: [10, 11, 12, 13] }]);
+    }
+    if (k === 'bclass') {
+      const rows = []; C.REGIONS.forEach(r => [...new Set(rs.map(o => C.bclass(o.btype)))].forEach(c => { const x = rs.filter(o => o.region === r && C.bclass(o.btype) === c && o.status !== 'Cancelled'); if (!x.length) return; const a = agg(x);
+        rows.push([r, c, a.n, a.done, a.bud, a.budDone, a.act, a.util === null ? null : Math.round(a.util * 1000) / 10, a.gaDone, a.cpa === null ? null : Math.round(a.cpa * 100) / 100, a.rev]); }));
+      return saveXlsx(`COSA_budget_classification_${stamp}.xlsx`, [{ name: 'Budget classification', header: ['Region', 'Budget classification', 'Activities', 'Completed', 'Budget (RM)', 'Budget completed (RM)', 'Actual spent (RM)', 'Used %', 'Grand Total GA (completed)', 'Cost per GA (RM)', 'Revenue (RM)'], rows, moneyCols: [4, 5, 6, 9, 10] }]);
+    }
+    if (k === 'budget' || k === 'rtype') {
+      const f = k === 'budget' ? 'btype' : 'rtype'; const rows = [];
+      C.REGIONS.forEach(r => uniq(f).forEach(v => { const x = rs.filter(o => o.region === r && o[f] === v && o.status !== 'Cancelled'); if (!x.length) return; const a = agg(x);
+        rows.push([r, v, a.n, a.done, a.bud, a.budDone, a.act, a.util === null ? null : Math.round(a.util * 1000) / 10, a.gaDone, a.cpa === null ? null : Math.round(a.cpa * 100) / 100, a.rev]); }));
+      return saveXlsx(`COSA_${k === 'budget' ? 'budget_vs_actual' : 'roadshow_type'}_${stamp}.xlsx`, [{ name: k === 'budget' ? 'Budget vs actual' : 'Roadshow type', header: ['Region', k === 'budget' ? 'Budget type' : 'Type of roadshow', 'Activities', 'Completed', 'Budget (RM)', 'Budget completed (RM)', 'Actual spent (RM)', 'Used %', 'Total GA (completed)', 'Cost per GA (RM)', 'Revenue (RM)'], rows, moneyCols: [4, 5, 6, 9, 10] }]);
+    }
+    if (k === 'health') return dlHealth(healthRows(rs));
+    if (k === 'venue') { const end = addDays(TODAY, 13); return saveXlsx(`COSA_venue_list_${stamp}.xlsx`, [venueSheet(rs.filter(o => o.status !== 'Cancelled' && o.start <= end && (o.end || o.start) >= TODAY).sort((a, b) => a.start.localeCompare(b.start)))]); }
+  }
+  function dlHealth(hs, name) {
+    return saveXlsx(name || `COSA_data_health_${TODAY.replace(/-/g, '')}.xlsx`, [{ name: 'Exceptions', header: ['Region', 'Event ID', 'Start', 'End', 'Venue', 'Status', 'Issue', 'Level', 'Source row'],
+      rows: hs.map(z => [z.o.region, z.o.eid, z.o.start, z.o.end, z.o.venue, z.o.status, z.i.text, z.i.level === 'error' ? 'Fix' : 'Warning', z.o.src]), dateCols: [2, 3] }]);
+  }
+
+  // ------------------------------------------------ shell
+  const TABS = [['upload', '⬆ Upload COSA'], ['overview', 'Overview'], ['calendar', 'Calendar'], ['search', 'Campaign & Venue Search'], ['budget', 'Budget & Cost'], ['health', 'Data Health'], ['export', 'Data Export']];
+  function opts(list, cur, all) { return `<option value="ALL">${esc(all)}</option>` + list.map(v => `<option ${v === cur ? 'selected' : ''} value="${esc(v)}">${esc(v)}</option>`).join(''); }
+  function render() {
+    const root = $('#cosa'); if (!root) return;
+    const ms = months();
+    const latest = Object.values(META).map(m => m.at).sort().slice(-1)[0];
+    let h = `<header class="top"><img alt="CelcomDigi" src="${LOGO}"><div class="ttl">COSA Dashboard<span>Calendar of Sales Activities</span></div>
+      <div class="srch"><input id="gq" placeholder="Search campaign, venue, event ID…" value="${esc(S.q)}"><button id="gqb">Search</button></div>
+      <div class="asof">${latest ? 'Data as of ' + esc(new Date(latest).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) : 'No data uploaded yet'}</div></header>
+      <nav class="tabs">${TABS.map(([k, v]) => `<button class="tab ${k === 'upload' ? 'up' : ''} ${S.tab === k ? 'on' : ''}" data-tab="${k}">${esc(v)}</button>`).join('')}</nav>`;
+    if (S.tab !== 'upload') {
+      const chip = (k, v, label, on) => `<button type="button" class="chip ${on ? 'on' : ''}" data-chip="${k}" data-v="${esc(v)}">${esc(label)}</button>`;
+      const row = (k, title, list, lab) => `<div class="frow"><span class="fl">${title}</span><div class="chips">${chip(k, 'ALL', 'All', !S[k].length)}${list.map(v => chip(k, v, lab ? lab(v) : v, S[k].includes(v))).join('')}</div></div>`;
+      const yrs = new Set(ms.map(m => m.slice(0, 4)));
+      const msv = ms.filter(m => !S.years.length || S.years.includes(m.slice(0, 4)));
+      const subs = [...new Set(ROWS.filter(o => !S.rtype.length || S.rtype.includes(o.rtype)).map(o => o.subtype).filter(Boolean))].sort();
+      const active = FK.some(k => S[k].length) || S.inclCancel || !S.inclPlanned;
+      h += `<div class="filters2">
+        ${row('years', 'Year', [...yrs].sort())}
+        ${row('months', 'Month', msv, m => MN[+m.slice(5, 7) - 1] + (yrs.size > 1 && S.years.length !== 1 ? " '" + m.slice(2, 4) : '') + (m === CUR_MONTH ? ' (MTD)' : ''))}
+        ${row('region', 'Region', C.REGIONS)}
+        ${row('channel', 'Channel', uniq('channel'))}
+        ${row('rtype', 'Type of roadshow', uniq('rtype'))}
+        ${row('subtype', 'Activity sub-type', subs)}
+        ${row('bclass', 'Budget classification', [...new Set(ROWS.map(o => C.bclass(o.btype)))].sort())}
+        ${row('btype', 'Budget type', uniq('btype'))}
+        <div class="frow"><span class="fl">Show</span><label class="ck"><input type="checkbox" data-ck="inclPlanned" ${S.inclPlanned ? 'checked' : ''}> Include Planned</label><label class="ck"><input type="checkbox" data-ck="inclCancel" ${S.inclCancel ? 'checked' : ''}> Include Cancelled</label>${active ? '<button class="btn ghost small" id="reset">Reset filters</button>' : ''}<button class="btn ghost small" data-tab="upload" data-clear="1">Clear all files…</button><span class="mute small fhint">Tap several chips to combine them.</span></div></div>`;
+    }
+    let body = '';
+    if (LOAD_NOTE) body += `<p class="note">${esc(LOAD_NOTE)}</p>`;
+    if (!ROWS.length && S.tab !== 'upload') body += `<section class="card empty"><h2>${DB && !LOADED ? 'Loading saved COSA data…' : 'No COSA data yet'}</h2><p class="mute">Upload a region's COSA Excel file to build the dashboard.</p><button class="btn y" data-tab="upload">⬆ Upload COSA</button></section>`;
+    else body += ({ upload: vUpload, overview: vOverview, calendar: vCalendar, search: vSearch, budget: vBudget, health: vHealth, export: vExport }[S.tab])();
+    root.innerHTML = h + `<main>${body}</main><div id="toast" class="toast" hidden></div><footer class="foot">Figures come from the COSA files each region uploads. Cost per GA and spend use completed activities only. Internal Only.</footer>`;
+    names();
+  }
+  async function names() {
+    if (!USER) return; const els = [...document.querySelectorAll('.who[data-uid]')].filter(e => e.dataset.uid); if (!els.length) return;
+    try { const ps = await USER.profiles([...new Set(els.map(e => e.dataset.uid))]); els.forEach(e => { const p = ps && ps[e.dataset.uid]; if (p && p.name) e.textContent = p.name; }); } catch (e) { }
+  }
+  let tt; function toast(t) { const el = $('#toast'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 4000); }
+
+  document.addEventListener('click', (e) => {
+    const iz = e.target.closest('[data-issues]');
+    if (iz && S.pending && S.pending.items) { const it = S.pending.items[+iz.dataset.issues]; dlHealth(it.iss, 'COSA_upload_issues_' + it.res.fileName.replace(/\.xlsx$/i, '') + '.xlsx'); return; }
+    const ch = e.target.closest('[data-chip]');
+    if (ch && $('#cosa').contains(ch)) { const k = ch.dataset.chip, v = ch.dataset.v; if (v === 'ALL') S[k] = []; else S[k] = S[k].includes(v) ? S[k].filter(x => x !== v) : S[k].concat(v); if (k === 'rtype') S.subtype = S.subtype.filter(x => ROWS.some(o => o.subtype === x && (!S.rtype.length || S.rtype.includes(o.rtype)))); render(); return; }
+    const t = e.target.closest('#clearAsk,#clearNo,#clearYes,[data-tab],[data-day],[data-code],[data-key],[data-q],[data-pack],#reset,#pub,#cancel,#dlIss,#dlDay,#dl7,#qgo,#gqb,#dlSearch,#dlHealth');
+    if (!t || !$('#cosa').contains(t)) return;
+    if (t.dataset.tab) { S.confirmClear = !!t.dataset.clear; S.tab = t.dataset.tab; if (S.tab !== 'upload') S.msg = ''; render(); return; }
+    if (t.dataset.day) { S.calDay = t.dataset.day; render(); return; }
+    if (t.dataset.code) { S.hcode = t.dataset.code === 'nonstd' ? 'ALL' : t.dataset.code; S.tab = 'health'; render(); return; }
+    if (t.dataset.key && C.REGIONS.includes(t.dataset.key)) { S.region = S.region.length === 1 && S.region[0] === t.dataset.key ? [] : [t.dataset.key]; render(); return; }
+    if (t.dataset.q) { S.q = t.dataset.q; render(); return; }
+    if (t.dataset.pack) { doPack(t.dataset.pack); return; }
+    switch (t.id) {
+      case 'clearAsk': S.confirmClear = true; render(); break;
+      case 'clearNo': S.confirmClear = false; render(); break;
+      case 'clearYes': clearAll(); break;
+      case 'reset': FK.forEach(k => { S[k] = []; }); S.inclCancel = false; S.inclPlanned = true; render(); break;
+      case 'pub': publish(); break;
+      case 'cancel': S.pending = null; render(); break;
+      case 'dlDay': { const d = S.calDay; const rs = filt({ noMonth: true }).filter(o => o.status !== 'Cancelled' && o.start <= d && (o.end || o.start) >= d); saveXlsx('COSA_venue_list_' + d.replace(/-/g, '') + '.xlsx', [venueSheet(rs)]); break; }
+      case 'dl7': { const end = addDays(TODAY, 6); const rs = filt({ noMonth: true }).filter(o => o.status !== 'Cancelled' && o.start <= end && (o.end || o.start) >= TODAY).sort((a, b) => a.start.localeCompare(b.start)); saveXlsx('COSA_venue_list_next7_' + TODAY.replace(/-/g, '') + '.xlsx', [venueSheet(rs)]); break; }
+      case 'qgo': S.q = $('#q').value; render(); break;
+      case 'gqb': S.q = $('#gq').value; S.tab = 'search'; render(); break;
+      case 'dlSearch': { const q = S.q.trim().toLowerCase(); const hit = filt().filter(o => [o.campaign, o.venue, o.eid, o.area, o.rtype, o.subtype, o.cluster, o.btype, o.remarks].some(v => v && String(v).toLowerCase().includes(q))); saveXlsx('COSA_search_' + q.replace(/[^a-z0-9]+/g, '_').slice(0, 30) + '.xlsx', [rawSheet(hit, 'Search results')]); break; }
+    }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target; if (!$('#cosa').contains(t)) return;
+    if (t.dataset.ck) { S[t.dataset.ck] = t.checked; render(); return; }
+    if (t.dataset.upreg !== undefined && S.pending && S.pending.items) { S.pending.items[+t.dataset.upreg].region = t.value; return; }
+    if (t.id === 'calM') { S.calMonth = t.value; S.calDay = null; render(); }
+    if (t.id === 'hcode') { S.hcode = t.value; render(); }
+    if (t.id === 'file') { handleFiles(t.files); t.value = ''; }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'q') { S.q = e.target.value; render(); }
+    if (e.target.id === 'gq') { S.q = e.target.value; S.tab = 'search'; render(); }
+  });
+  document.addEventListener('dragover', (e) => { if (e.target.closest && e.target.closest('#drop')) { e.preventDefault(); e.target.closest('#drop').classList.add('over'); } });
+  document.addEventListener('dragleave', (e) => { const d = e.target.closest && e.target.closest('#drop'); if (d) d.classList.remove('over'); });
+  document.addEventListener('drop', (e) => { const d = e.target.closest && e.target.closest('#drop'); if (!d) return; e.preventDefault(); handleFiles(e.dataTransfer.files); });
+
+  init();
+})();
+</script>
+
+
+
+
+
+
+</body></html>
